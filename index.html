@@ -2,32 +2,111 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>公主的 AI 陪伴机器人 V0.14</title>
+<title>公主的 AI 陪伴机器人 V0.15</title>
 <style>
 :root{--blue:#48d7ff;--ink:#29213e}*{box-sizing:border-box}body{margin:0;padding:14px;background:linear-gradient(135deg,#f7f3ff,#e8e2f8);font-family:system-ui,sans-serif;color:var(--ink)}.app{max-width:1100px;margin:auto;background:#fff;border:1px solid #e5def4;border-radius:24px;overflow:hidden;box-shadow:0 18px 55px #49307822}header{padding:17px 22px;color:white;background:linear-gradient(100deg,#493078,#8061d5);font-weight:750}.sub{font-size:12px;opacity:.8;font-weight:400}.main{display:grid;grid-template-columns:.92fr 1.08fr;gap:15px;padding:15px}.stage{min-height:560px;border-radius:20px;position:relative;overflow:hidden;background:radial-gradient(circle at 80% 15%,#48d7ff55,transparent 30%),linear-gradient(155deg,#8c73db,#49317c);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.hello{position:absolute;top:22px;left:22px;font:italic 24px Georgia}.hello small{display:block;font:12px system-ui;color:#e6ddff}.robot{width:250px;height:315px;position:relative;margin-top:35px;filter:drop-shadow(0 18px 18px #180c3d55);animation:float 4.5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}.head{position:absolute;left:23px;top:25px;width:205px;height:178px;border-radius:48%;background:linear-gradient(145deg,#fffaff,#d8cbff 35%,#8060cc);border:4px solid #eee7ff;box-shadow:inset -10px -12px 17px #563b9b33,inset 8px 7px 14px white}.face{position:absolute;inset:18px 15px 17px;border-radius:45%;background:linear-gradient(145deg,#241642,#100c29);border:2px solid #c8b7ff;box-shadow:0 0 22px #48d7ff55}.eye{position:absolute;top:61px;width:25px;height:32px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue),0 0 25px #48d7ff99;animation:blink 5.4s infinite,look 9s ease-in-out infinite;transform-origin:center}@keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.07)}}@keyframes look{0%,22%,100%{translate:0 0}35%,54%{translate:3px 1px}68%,85%{translate:-3px 0}}.eye.l{left:43px}.eye.r{right:43px}.smile{position:absolute;left:78px;top:104px;width:29px;height:13px;border-bottom:4px solid var(--blue);border-radius:0 0 50% 50%;filter:drop-shadow(0 0 6px var(--blue));animation:glow 2.8s infinite}@keyframes glow{50%{opacity:1;filter:drop-shadow(0 0 12px var(--blue))}}.cheek{position:absolute;top:109px;width:13px;height:6px;border-radius:50%;background:#f18bd9}.cheek.l{left:24px}.cheek.r{right:24px}.ear{position:absolute;top:92px;width:35px;height:66px;border-radius:18px;background:linear-gradient(#7652c8,#3bcfff);border:4px solid #d5c8ff;box-shadow:0 0 17px #48d7ff88;animation:pulse 3s infinite}.ear.l{left:0}.ear.r{right:0;animation-delay:1.5s}@keyframes pulse{50%{filter:brightness(1.3);box-shadow:0 0 22px #48d7ff}}.neck{position:absolute;top:190px;left:110px;width:32px;height:29px;background:linear-gradient(90deg,#493078,#9a80dc,#493078)}.torso{position:absolute;top:211px;left:59px;width:138px;height:104px;border-radius:44% 44% 30% 30%;background:linear-gradient(145deg,#f1eaff,#b39bea 58%,#795bc4);border:4px solid #d9ccff;text-align:center;padding-top:22px;color:#72e4ff;font-size:30px}.arm{position:absolute;top:230px;width:34px;height:72px;border-radius:22px;background:linear-gradient(90deg,#8060c9,#e4d9ff,#a58be9);border:3px solid #cfc0ff}.arm.l{left:38px;transform:rotate(18deg)}.arm.r{right:38px;transform:rotate(-18deg)}.caption{text-align:center}.caption h2{font-size:20px;margin:8px 0}.caption p{font-size:13px;color:#e5dcff;margin:0}.icons{position:absolute;bottom:17px;display:flex;gap:10px}.icons span{width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;display:grid;place-items:center;background:#ffffff16}.chat{border:1px solid #e8e1f5;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-height:560px}.chathead{padding:18px;border-bottom:1px solid #eee9f6;display:flex;justify-content:space-between}.online{font-size:11px;color:#299b8e}.messages{padding:17px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:220px;max-height:320px;overflow:auto}.msg{max-width:88%;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#f0ebff;border:1px solid #e4dafd}.user{align-self:flex-end;background:linear-gradient(120deg,#8061d5,#a184e8);color:white}.quick{display:flex;gap:7px;padding:10px 14px;overflow:auto;border-top:1px solid #f0ebf8}.quick button,.mode{border:1px solid #e2d9f5;border-radius:99px;background:#faf8ff;color:#62528f;padding:8px 11px;font-size:11px;white-space:nowrap}.controls{padding:8px 15px 13px}.label{font-size:12px;font-weight:700;color:#65558f;margin:0 0 8px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mode{border-radius:10px}.mode.active{background:linear-gradient(120deg,#7558d4,#9276e8);color:white}.composer{display:flex;gap:8px;padding:12px;background:#f8f6ff;border-top:1px solid #eee9fa}.composer input{min-width:0;flex:1;border:1px solid #ded6f3;border-radius:99px;padding:13px;font-size:14px}.send{width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(135deg,#7455d4,#27bfe9);color:white;font-size:22px;touch-action:manipulation}.note{text-align:center;color:#8b849e;font-size:10px;padding:0 10px 12px}@media(max-width:740px){body{padding:6px}.main{grid-template-columns:1fr;padding:9px}.stage{min-height:440px}.chat{min-height:550px}.robot{transform:scale(.9);margin-top:12px}}@media(prefers-reduced-motion:reduce){.robot,.eye,.smile,.ear{animation:none}}
 </style></head>
-<body><div class="app"><header>♛ 公主的 AI 陪伴机器人<div class="sub">Talk · Learn · Grow Together　|　V0.14 自动重连测试版</div></header>
+<body><div class="app"><header>♛ 公主的 AI 陪伴机器人<div class="sub">Talk · Learn · Grow Together　|　V0.15 语音文字保存优化测试版</div></header>
 <main class="main"><section class="stage"><div class="hello">Hello, Princess! ♡<small>I'm always here for you...</small></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="head"><div class="face"><div class="eye l"></div><div class="eye r"></div><div class="smile"></div><div class="cheek l"></div><div class="cheek r"></div></div></div><div class="neck"></div><div class="torso">♛</div><div class="arm l"></div><div class="arm r"></div></div><div class="caption"><h2>欢迎回来，公主 💜</h2><p>今天过得怎么样？我在这里听你分享。</p></div><div class="icons"><span>☏</span><span>▤</span><span>♫</span><span>♡</span></div></section>
 <section class="chat"><div class="chathead"><strong>Your AI Companion</strong><span class="online">● 离线演示模式</span></div><div class="messages" id="messages"></div>
 <div class="quick" id="voiceBar" style="align-items:center;flex-wrap:wrap"><button type="button" class="mode" id="micBtn">🎙️ 开始说话</button><button type="button" class="mode" id="ttsBtn" aria-pressed="false">🔊 开启语音播报</button><button type="button" class="mode" id="stopVoiceBtn">停止语音</button><span id="voiceStatus" style="font-size:11px;color:#766b8d">语音功能等待启动；需要允许浏览器使用麦克风。</span></div>
 <div class="quick"><button type="button" data-q="今天我有点累，想聊聊天。">♡ 聊聊天</button><button type="button" data-q="Let's practice English together.">◉ 英语练习</button><button type="button" data-q="给我推荐一首适合放松的音乐。">♫ 音乐想法</button></div>
 <div class="controls"><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:9px"><button type="button" id="exportChat" class="mode">导出文本</button><button type="button" id="exportBackup" class="mode">备份记忆</button><button type="button" id="importBackup" class="mode">导入记忆</button><input type="file" id="backupFile" accept=".json,application/json" hidden><button type="button" id="clearChat" class="mode">清空聊天</button></div><p class="label">✦ English Mode · 根据你的水平自适应</p><div class="modes"><button class="mode active" type="button" data-mode="auto">✓ 自动适应</button><button class="mode" type="button" data-mode="simple">Simpler · 简单一点</button><button class="mode" type="button" data-mode="natural">More Natural · 更自然</button><button class="mode" type="button" data-mode="challenge">Challenge Me · 挑战我</button></div></div>
-<form class="composer" id="form"><input id="input" placeholder="输入消息 / Type your message..." autocomplete="off"><button class="send" id="sendBtn" type="button" aria-label="发送">➤</button></form><div class="note" id="note">V0.13：连续语音识别与语音播报优化；对话仍为离线规则演示。</div></section></main></div>
+<form class="composer" id="form"><input id="input" placeholder="输入消息 / Type your message..." autocomplete="off"><button class="send" id="sendBtn" type="button" aria-label="发送">➤</button></form><div class="note" id="note">V0.15：语音文字保存与连续识别优化；对话仍为离线规则演示。</div></section></main></div>
 <script>
 (()=>{const input=document.getElementById('input'),messages=document.getElementById('messages'),note=document.getElementById('note');let mode='auto',fallback=0,conversationContext=[];const STORAGE_KEY='princess_companion_v07_history';let history=[];
 const micBtn=document.getElementById('micBtn'),ttsBtn=document.getElementById('ttsBtn'),stopVoiceBtn=document.getElementById('stopVoiceBtn'),voiceStatus=document.getElementById('voiceStatus');
 let recognition=null,ttsEnabled=false,isListening=false,listeningRequested=false,restartTimer=null;
-let voiceBaseText='',finalTranscript='',interimTranscript='',lastVoiceError='';
+let voiceBaseText='',committedTranscript='',sessionResults=[],sessionFinalTranscript='',sessionInterimTranscript='',lastVoiceError='';
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
 if(!window.isSecureContext){setVoiceStatus('当前是本地文件环境。语音识别通常需要 HTTPS 安全网页；请部署后从 https:// 地址打开。');}
-function detectLang(t){return /[\\u4e00-\\u9fff]/.test(t)?'zh-CN':'en-US';}
-function joinSpeech(a,b){if(!a)return b;if(!b)return a;return /[\\u4e00-\\u9fff]/.test(a+b)?a+b:a+' '+b;}
-function renderVoiceText(){const spoken=joinSpeech(finalTranscript,interimTranscript);input.value=voiceBaseText?(spoken?voiceBaseText+' '+spoken:voiceBaseText):spoken;input.focus();}
+function detectLang(t){return /[\u4e00-\u9fff]/.test(t)?'zh-CN':'en-US';}
+function joinSpeech(a,b){
+  a=(a||'').trim();b=(b||'').trim();
+  if(!a)return b;if(!b)return a;if(a===b)return a;
+  const max=Math.min(a.length,b.length,40);
+  for(let n=max;n>0;n--){if(a.slice(-n)===b.slice(0,n))return a+b.slice(n);}
+  return /[\u4e00-\u9fff]/.test(a+b)?a+b:a+' '+b;
+}
+function rebuildSessionText(){
+  sessionFinalTranscript='';sessionInterimTranscript='';
+  for(const item of sessionResults){
+    if(!item||!item.text)continue;
+    if(item.isFinal)sessionFinalTranscript=joinSpeech(sessionFinalTranscript,item.text);
+    else sessionInterimTranscript=joinSpeech(sessionInterimTranscript,item.text);
+  }
+}
+function renderVoiceText(){
+  const confirmed=joinSpeech(committedTranscript,sessionFinalTranscript);
+  const spoken=joinSpeech(confirmed,sessionInterimTranscript);
+  input.value=voiceBaseText?(spoken?voiceBaseText+' '+spoken:voiceBaseText):spoken;
+}
 function chooseCompanionVoice(lang){const voices=window.speechSynthesis.getVoices()||[];const prefix=lang.toLowerCase().startsWith('zh')?'zh':'en';const local=voices.filter(v=>(v.lang||'').toLowerCase().startsWith(prefix));const maleName=/(male|man|男|yunxi|yunyang|yunhao|yunjian|david|mark|daniel|james|guy|aaron|alex|fred|tom)/i;return local.find(v=>maleName.test((v.name||'')+' '+(v.voiceURI||'')))||local.find(v=>/google|microsoft|online/i.test(v.name||''))||local[0]||null;}
 function speakText(t){if(!ttsEnabled||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=detectLang(t);u.rate=0.94;u.pitch=0.82;const v=chooseCompanionVoice(u.lang);if(v)u.voice=v;window.speechSynthesis.speak(u);}
-function startRecognition(){if(!recognition||!listeningRequested||isListening)return;try{recognition.lang=detectLang(voiceBaseText||finalTranscript||'你好');recognition.start();}catch(err){isListening=false;if(listeningRequested){setVoiceStatus('语音连接正在恢复，请稍候…已识别的文字会保留。');clearTimeout(restartTimer);restartTimer=setTimeout(startRecognition,1200);}else{setVoiceStatus('启动失败：'+(err&&err.message?err.message:'请稍后重试'));}}}
-if(micBtn){if(!SpeechRecognition){micBtn.disabled=true;micBtn.textContent='🎙️ 当前浏览器不支持语音识别';setVoiceStatus('此浏览器没有提供语音识别接口；仍可打字，语音播报可能可用。');}else{recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;recognition.onstart=()=>{isListening=true;micBtn.textContent='🎙️ 正在听…（点击结束）';setVoiceStatus('正在连续聆听。可以自然地说完整句子；点击结束。');};recognition.onresult=e=>{interimTranscript='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],part=r&&r[0]&&r[0].transcript;if(!part)continue;if(r.isFinal){finalTranscript=joinSpeech(finalTranscript,part.trim());}else{interimTranscript=joinSpeech(interimTranscript,part.trim());}}renderVoiceText();setVoiceStatus(interimTranscript?'正在识别，请继续说话…':'已识别部分内容，可以继续说或点击结束。');};recognition.onerror=e=>{lastVoiceError=e.error||'unknown';const fatal=['not-allowed','service-not-allowed','audio-capture','language-not-supported'];if(fatal.includes(lastVoiceError)){listeningRequested=false;setVoiceStatus((lastVoiceError==='not-allowed'?'浏览器或系统未允许语音识别访问麦克风。请检查权限。':lastVoiceError==='audio-capture'?'没有检测到可用的麦克风输入。':'浏览器语音识别服务当前不可用。')+' 已识别的文字会保留。');}else if(listeningRequested){setVoiceStatus('语音识别暂时中断，正在尝试自动重新连接…已识别的文字会保留。');}};recognition.onend=()=>{isListening=false;if(interimTranscript.trim()){finalTranscript=joinSpeech(finalTranscript,interimTranscript.trim());interimTranscript='';}renderVoiceText();if(listeningRequested){micBtn.textContent='🎙️ 正在重新连接…';setVoiceStatus('语音连接中断，正在自动恢复监听…已识别的文字会保留。');clearTimeout(restartTimer);restartTimer=setTimeout(startRecognition,900);}else{micBtn.textContent='🎙️ 开始说话';setVoiceStatus(finalTranscript?'本次语音已结束，识别文字已保留。检查无误后点击发送；还想补充内容可再次点击开始。':'语音已结束。你可以再次点击开始，或使用文字输入。');lastVoiceError='';}};micBtn.addEventListener('click',()=>{if(listeningRequested){listeningRequested=false;clearTimeout(restartTimer);if(isListening)recognition.stop();micBtn.textContent='🎙️ 开始说话';setVoiceStatus('已结束连续聆听。识别文字已保留，请检查后发送。');return;}voiceBaseText=input.value.trim();finalTranscript='';interimTranscript='';lastVoiceError='';listeningRequested=true;startRecognition();});}}
+function startRecognition(){
+  if(!recognition||!listeningRequested||isListening)return;
+  try{recognition.lang=detectLang(voiceBaseText||committedTranscript||'你好');recognition.start();}
+  catch(err){isListening=false;if(listeningRequested){setVoiceStatus('语音连接正在恢复，请稍候；已识别文字会保留。');clearTimeout(restartTimer);restartTimer=setTimeout(startRecognition,1200);}else{setVoiceStatus('启动失败：'+(err&&err.message?err.message:'请稍后重试'));}}
+}
+if(micBtn){
+  if(!SpeechRecognition){micBtn.disabled=true;micBtn.textContent='🎙️ 当前浏览器不支持语音识别';setVoiceStatus('此浏览器没有提供语音识别接口；仍可打字，语音播报可能可用。');}
+  else{
+    recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+    recognition.onstart=()=>{
+      isListening=true;sessionResults=[];sessionFinalTranscript='';sessionInterimTranscript='';
+      micBtn.textContent='🎙️ 正在听…（点击结束）';
+      setVoiceStatus('已连接，正在聆听。可以自然地连续说话。');
+    };
+    recognition.onresult=e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const result=e.results[i],part=result&&result[0]&&result[0].transcript;
+        if(part)sessionResults[i]={text:part.trim(),isFinal:!!result.isFinal};
+      }
+      sessionResults.length=e.results.length;
+      rebuildSessionText();renderVoiceText();
+      const hasText=!!(sessionFinalTranscript||sessionInterimTranscript);
+      setVoiceStatus(hasText?'已收到语音内容，正在持续识别…':'已连接，暂时还没有收到文字结果。');
+    };
+    recognition.onerror=e=>{
+      lastVoiceError=e.error||'unknown';
+      const fatal=['not-allowed','service-not-allowed','audio-capture','language-not-supported'];
+      if(fatal.includes(lastVoiceError)){
+        listeningRequested=false;
+        setVoiceStatus((lastVoiceError==='not-allowed'?'浏览器或系统未允许语音识别访问麦克风。请检查权限。':lastVoiceError==='audio-capture'?'没有检测到可用的麦克风输入。':'浏览器语音识别服务当前不可用。')+' 已识别文字会保留。');
+      }else if(listeningRequested){
+        setVoiceStatus('识别服务暂时中断（'+lastVoiceError+'），正在尝试恢复；已识别文字会保留。');
+      }
+    };
+    recognition.onend=()=>{
+      isListening=false;
+      const sessionText=joinSpeech(sessionFinalTranscript,sessionInterimTranscript);
+      if(sessionText)committedTranscript=joinSpeech(committedTranscript,sessionText);
+      sessionResults=[];sessionFinalTranscript='';sessionInterimTranscript='';
+      renderVoiceText();
+      if(listeningRequested){
+        micBtn.textContent='🎙️ 正在重新连接…';
+        setVoiceStatus(lastVoiceError?'识别服务中断，正在重新连接；之前的文字已保留。':'本轮聆听结束，正在继续连接；之前的文字已保留。');
+        clearTimeout(restartTimer);restartTimer=setTimeout(startRecognition,900);
+      }else{
+        micBtn.textContent='🎙️ 开始说话';
+        setVoiceStatus(committedTranscript?'本次识别已结束，文字已保留。请检查后发送。':'本次没有收到语音文字结果。你可以再次尝试，或使用文字输入。');
+        lastVoiceError='';
+      }
+    };
+    micBtn.addEventListener('click',()=>{
+      if(listeningRequested){
+        listeningRequested=false;clearTimeout(restartTimer);
+        if(isListening)recognition.stop();
+        micBtn.textContent='🎙️ 开始说话';
+        setVoiceStatus('正在结束聆听；已识别文字会保留。');
+        return;
+      }
+      voiceBaseText=input.value.trim();committedTranscript='';sessionResults=[];sessionFinalTranscript='';sessionInterimTranscript='';lastVoiceError='';
+      listeningRequested=true;startRecognition();
+    });
+  }
+}
 if(ttsBtn){if(!('speechSynthesis' in window)){ttsBtn.disabled=true;ttsBtn.textContent='🔊 当前浏览器不支持语音播报';}else{ttsBtn.addEventListener('click',()=>{ttsEnabled=!ttsEnabled;ttsBtn.setAttribute('aria-pressed',String(ttsEnabled));ttsBtn.textContent=ttsEnabled?'🔊 已开启语音播报':'🔊 开启语音播报';setVoiceStatus(ttsEnabled?'语音播报已开启：已优先选择可用的男性音色，并调整为较温柔、偏年轻的语速和音高。实际音色取决于平板/浏览器提供的语音。':'语音播报已关闭。');if(ttsEnabled)speakText('你好呀，公主。');else window.speechSynthesis.cancel();});}}
 if(stopVoiceBtn)stopVoiceBtn.addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();listeningRequested=false;clearTimeout(restartTimer);if(recognition&&isListening)recognition.stop();micBtn.textContent='🎙️ 开始说话';setVoiceStatus('已停止语音。识别文字已保留。');});
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history.slice(-100)));note.textContent='聊天记录已保存在当前浏览器；重新打开同一页面时会尝试恢复。'}catch(e){note.textContent='当前打开环境不允许保存聊天记录；请使用“导出聊天”备份。'}}
