@@ -27,7 +27,7 @@ export default {
 
     return jsonResponse({
       success: true,
-      service: "princess-ai-companion-backend",
+      service: "princess-ai-backend",
       status: "ok",
     });
   },
