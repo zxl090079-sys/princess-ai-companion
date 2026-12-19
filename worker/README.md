@@ -9,22 +9,22 @@ secrets.
 1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/) or create
    a free account.
 2. Open **Workers & Pages**, create a Worker, and give it the name
-   `princess-ai-companion-backend`. If that name is unavailable, choose a
-   different one and use it in the URL below.
+   `princess-ai-backend`. If that name is unavailable, choose a different one
+   and use it in the URL below.
 3. Open the Worker code editor. Replace its example code with all the contents
    of [`src/index.js`](src/index.js), then choose **Save and Deploy** (the exact
    button label may change).
 4. Cloudflare will show the Worker URL, usually in the form
    `https://<worker-name>.<account-subdomain>.workers.dev`.
 5. On the tablet, open that URL with `/health` at the end. For example:
-   `https://princess-ai-companion-backend.<account-subdomain>.workers.dev/health`
+   `https://princess-ai-backend.<account-subdomain>.workers.dev/health`
 
 The browser should display JSON similar to:
 
 ```json
 {
   "success": true,
-  "service": "princess-ai-companion-backend",
+  "service": "princess-ai-backend",
   "status": "ok"
 }
 ```
