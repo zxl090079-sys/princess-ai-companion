@@ -8,13 +8,13 @@
 </style></head>
 <body><div class="app"><header>♛ 公主的 AI 陪伴机器人<div class="sub">Talk · Learn · Grow Together　|　V0.15 语音文字保存优化测试版</div></header>
 <main class="main"><section class="stage"><div class="hello">Hello, Princess! ♡<small>I'm always here for you...</small></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="head"><div class="face"><div class="eye l"></div><div class="eye r"></div><div class="smile"></div><div class="cheek l"></div><div class="cheek r"></div></div></div><div class="neck"></div><div class="torso">♛</div><div class="arm l"></div><div class="arm r"></div></div><div class="caption"><h2>欢迎回来，公主 💜</h2><p>今天过得怎么样？我在这里听你分享。</p></div><div class="icons"><span>☏</span><span>▤</span><span>♫</span><span>♡</span></div></section>
-<section class="chat"><div class="chathead"><strong>Your AI Companion</strong><span class="online">● 离线演示模式</span></div><div class="messages" id="messages"></div>
+<section class="chat"><div class="chathead"><strong>Your AI Companion</strong><span class="online" id="connectionStatus">● 未连接到云端模型</span></div><div class="messages" id="messages"></div>
 <div class="quick" id="voiceBar" style="align-items:center;flex-wrap:wrap"><button type="button" class="mode" id="micBtn">🎙️ 开始说话</button><button type="button" class="mode" id="ttsBtn" aria-pressed="false">🔊 开启语音播报</button><button type="button" class="mode" id="stopVoiceBtn">停止语音</button><span id="voiceStatus" style="font-size:11px;color:#766b8d">语音功能等待启动；需要允许浏览器使用麦克风。</span></div>
 <div class="quick"><button type="button" data-q="今天我有点累，想聊聊天。">♡ 聊聊天</button><button type="button" data-q="Let's practice English together.">◉ 英语练习</button><button type="button" data-q="给我推荐一首适合放松的音乐。">♫ 音乐想法</button></div>
-<div class="controls"><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:9px"><button type="button" id="exportChat" class="mode">导出文本</button><button type="button" id="exportBackup" class="mode">备份记忆</button><button type="button" id="importBackup" class="mode">导入记忆</button><input type="file" id="backupFile" accept=".json,application/json" hidden><button type="button" id="clearChat" class="mode">清空聊天</button></div><p class="label">✦ English Mode · 根据你的水平自适应</p><div class="modes"><button class="mode active" type="button" data-mode="auto">✓ 自动适应</button><button class="mode" type="button" data-mode="simple">Simpler · 简单一点</button><button class="mode" type="button" data-mode="natural">More Natural · 更自然</button><button class="mode" type="button" data-mode="challenge">Challenge Me · 挑战我</button></div></div>
+<div class="controls"><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:9px"><button type="button" id="exportChat" class="mode">导出文本</button><button type="button" id="exportBackup" class="mode">备份记忆</button><button type="button" id="importBackup" class="mode">导入记忆</button><input type="file" id="backupFile" accept=".json,application/json" hidden><button type="button" id="clearChat" class="mode">清空聊天</button></div><div style="display:flex;gap:7px;align-items:center;margin-bottom:9px"><label for="chatSecret" style="font-size:12px;font-weight:700;color:#65558f">临时工作密码</label><input id="chatSecret" type="password" autocomplete="new-password" placeholder="仅保存在本页内存" style="min-width:0;flex:1;border:1px solid #ded6f3;border-radius:99px;padding:8px 11px;font-size:12px"><button type="button" id="rememberSecret" class="mode">使用密码</button><button type="button" id="forgetSecret" class="mode">忘记密码</button></div><p class="label">✦ English Mode · 根据你的水平自适应</p><div class="modes"><button class="mode active" type="button" data-mode="auto">✓ 自动适应</button><button class="mode" type="button" data-mode="simple">Simpler · 简单一点</button><button class="mode" type="button" data-mode="natural">More Natural · 更自然</button><button class="mode" type="button" data-mode="challenge">Challenge Me · 挑战我</button></div></div>
 <form class="composer" id="form"><input id="input" placeholder="输入消息 / Type your message..." autocomplete="off"><button class="send" id="sendBtn" type="button" aria-label="发送">➤</button></form><div class="note" id="note">V0.15：语音文字保存与连续识别优化；对话仍为离线规则演示。</div></section></main></div>
 <script>
-(()=>{const input=document.getElementById('input'),messages=document.getElementById('messages'),note=document.getElementById('note');let mode='auto',fallback=0,conversationContext=[];const STORAGE_KEY='princess_companion_v07_history';let history=[];
+(()=>{const input=document.getElementById('input'),messages=document.getElementById('messages'),note=document.getElementById('note');let mode='auto',fallback=0,conversationContext=[];const STORAGE_KEY='princess_companion_v07_history';let history=[];let chatSecret='',isSending=false;
 const micBtn=document.getElementById('micBtn'),ttsBtn=document.getElementById('ttsBtn'),stopVoiceBtn=document.getElementById('stopVoiceBtn'),voiceStatus=document.getElementById('voiceStatus');
 let recognition=null,ttsEnabled=false,isListening=false,listeningRequested=false,restartTimer=null;
 let voiceBaseText='',committedTranscript='',sessionResults=[],sessionFinalTranscript='',sessionInterimTranscript='',lastVoiceError='';
@@ -160,10 +160,128 @@ const enNatural=["I’d like to understand that better. What was going through y
 const zh=["我想多了解一点，公主。事情后来怎么样了？💜","听起来值得聊聊。你最在意的是哪一部分？💙","我在认真听。你愿意再给我讲讲吗？"];
 const a=en?(mode==='simple'?enSimple:enNatural):zh;return a[(fallback++)%a.length]
 }
-function sendMessage(){try{const s=input.value.trim();if(!s){note.textContent='先输入一句话，再点击发送按钮哦。';input.focus();return}const priorUsers=conversationContext.slice(-6);add(s,'user');record(s,'user');input.value='';const reply=answer(s,priorUsers);add(reply,'bot');record(reply,'assistant');speakText(reply);note.textContent='V0.13 语音修复版：支持连续语音输入与男性音色优先的语音播报；对话仍是离线规则演示，不是真正的大模型。';input.focus()}catch(err){note.textContent='发送时遇到问题，请刷新页面后重试。';console.error('sendMessage error:',err)}}
+const WORKER_CHAT_URL='https://princess-ai-backend.zxl090079.workers.dev/chat';
+const REQUEST_BODY_LIMIT=20000;
+const REQUEST_BODY_TARGET=19500;
+const REQUEST_MESSAGE_LIMIT=12;
+const REQUEST_CONTENT_LIMIT=4000;
+function utf8Bytes(value){return new TextEncoder().encode(value).length}
+function buildChatMessages(currentText){
+  const normalized=history.filter(m=>m&&typeof m.text==='string'&&typeof m.role==='string').map(m=>({
+    role:m.role==='user'?'user':'assistant',
+    content:m.text.slice(0,REQUEST_CONTENT_LIMIT)
+  })).filter(m=>m.content.length>0).slice(-REQUEST_MESSAGE_LIMIT);
+  if(!normalized.length||normalized[normalized.length-1].role!=='user'||normalized[normalized.length-1].content!==currentText.slice(0,REQUEST_CONTENT_LIMIT)){
+    normalized.push({role:'user',content:currentText.slice(0,REQUEST_CONTENT_LIMIT)});
+  }
+  let messages=[normalized[normalized.length-1]];
+  for(let i=normalized.length-2;i>=0&&messages.length<REQUEST_MESSAGE_LIMIT;i--){
+    const candidate=normalized[i].content.slice(0,REQUEST_CONTENT_LIMIT);
+    if(!candidate)continue;
+    let trial=[normalized[i],...messages];
+    let accepted=true;
+    let candidateText=candidate;
+    if(utf8Bytes(JSON.stringify({messages:trial}))>REQUEST_BODY_TARGET){
+      accepted=false;
+      const chars=Array.from(candidate);
+      let low=0,high=chars.length;
+      while(low<high){
+        const mid=Math.ceil((low+high)/2);
+        const fitted={role:normalized[i].role,content:chars.slice(0,mid).join('')};
+        trial=[fitted,...messages];
+        if(utf8Bytes(JSON.stringify({messages:trial}))<=REQUEST_BODY_TARGET){low=mid}else{high=mid-1}
+      }
+      if(low>0){candidateText=chars.slice(0,low).join('');trial=[{role:normalized[i].role,content:candidateText},...messages];accepted=true}
+    }
+    if(accepted&&trial.length<=REQUEST_MESSAGE_LIMIT&&utf8Bytes(JSON.stringify({messages:trial}))<=REQUEST_BODY_TARGET)messages=trial;
+  }
+  const payload={messages};
+  if(utf8Bytes(JSON.stringify(payload))>REQUEST_BODY_TARGET){
+    messages=[{role:'user',content:currentText.slice(0,REQUEST_CONTENT_LIMIT)}];
+  }
+  return {messages};
+}
+function setConnectionStatus(text){const el=document.getElementById('connectionStatus');if(el)el.textContent=text}
+function httpErrorMessage(status){
+  if(status===400)return '请求格式有误，请缩短消息后重试。';
+  if(status===401)return '工作密码不正确，请检查后重新输入。';
+  if(status===405)return 'Worker 不允许此请求方式，请稍后再试。';
+  if(status===413)return '消息太长，请发送较短的内容。';
+  if(status===500)return '云端 AI 暂时处理失败，请稍后重试。';
+  return 'Worker 返回了错误（HTTP '+status+'），请稍后重试。';
+}
+async function sendMessage(){
+  if(isSending)return;
+  const s=input.value.trim();
+  if(!s){note.textContent='先输入一句话，再点击发送按钮哦。';input.focus();return}
+  if(s.length>REQUEST_CONTENT_LIMIT){note.textContent='当前消息超过 4000 字，请缩短后再发送。';input.focus();return}
+  if(!chatSecret){note.textContent='请先在“临时工作密码”框中输入并点击“使用密码”。';document.getElementById('chatSecret').focus();return}
+  try{
+    isSending=true;
+    document.getElementById('sendBtn').disabled=true;
+    document.getElementById('sendBtn').textContent='…';
+    setConnectionStatus('● 正在连接云端模型');
+    note.textContent='正在发送消息并等待云端回复…';
+    add(s,'user');
+    record(s,'user');
+    input.value='';
+    const payload=buildChatMessages(s);
+    const serialized=JSON.stringify(payload);
+    if(utf8Bytes(serialized)>REQUEST_BODY_LIMIT){note.textContent='请求仍超过大小限制，本地消息已保留，请发送较短的消息。';setConnectionStatus('● 未连接到云端模型');return}
+    let response;
+    try{
+      response=await fetch(WORKER_CHAT_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+chatSecret},
+        body:serialized
+      });
+    }catch(error){
+      note.textContent='无法连接到云端 Worker，请检查网络或稍后重试。';
+      setConnectionStatus('● 云端连接失败');
+      return;
+    }
+    let data=null;
+    try{data=await response.json()}catch(error){data=null}
+    if(!response.ok){
+      note.textContent=httpErrorMessage(response.status);
+      setConnectionStatus('● 云端连接失败');
+      return;
+    }
+    if(!data||data.success!==true||typeof data.reply!=='string'||!data.reply.trim()){
+      note.textContent='Worker 返回了空回复或无法识别的响应，请稍后重试。';
+      setConnectionStatus('● 云端返回异常');
+      return;
+    }
+    const reply=data.reply.trim();
+    add(reply,'bot');
+    record(reply,'assistant');
+    speakText(reply);
+    setConnectionStatus('● 已连接到云端模型');
+    note.textContent='云端 AI 回复已保存；语音播报由浏览器处理。';
+  }finally{
+    isSending=false;
+    document.getElementById('sendBtn').disabled=false;
+    document.getElementById('sendBtn').textContent='➤';
+    input.focus();
+  }
+}
 document.getElementById('sendBtn').addEventListener('click',sendMessage);
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();sendMessage()});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendMessage()}});
+document.getElementById('rememberSecret').addEventListener('click',()=>{
+  const secret=document.getElementById('chatSecret').value.trim();
+  document.getElementById('chatSecret').value='';
+  if(!secret){chatSecret='';setConnectionStatus('● 未连接到云端模型');note.textContent='请输入临时工作密码，然后点击“使用密码”。';return}
+  chatSecret=secret;
+  setConnectionStatus('● 密码已载入本页内存');
+  note.textContent='临时工作密码已载入本页内存，未保存到聊天记录或浏览器存储。';
+});
+document.getElementById('forgetSecret').addEventListener('click',()=>{
+  chatSecret='';
+  document.getElementById('chatSecret').value='';
+  setConnectionStatus('● 未连接到云端模型');
+  note.textContent='已从本页内存忘记临时工作密码。';
+});
  document.getElementById('clearChat').addEventListener('click',()=>{if(!confirm('确定清空本浏览器保存的聊天记录吗？'))return;history=[];conversationContext=[];try{localStorage.removeItem(STORAGE_KEY)}catch(e){}messages.innerHTML='';add('聊天记录已清空。你好呀，公主！💜','bot');note.textContent='已清空当前浏览器保存的记录。';});
  document.getElementById('exportChat').addEventListener('click',()=>{const text=history.map(m=>(m.role==='user'?'公主':'机器人')+'：'+m.text).join('\n\n')||'暂无聊天记录';const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='公主机器人聊天记录.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);note.textContent='已导出可阅读的聊天文本。它不能直接导入恢复。';});
  document.getElementById('exportBackup').addEventListener('click',()=>{const payload={app:'princess-ai-companion',formatVersion:1,exportedAt:new Date().toISOString(),messages:history};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='公主机器人记忆备份.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);note.textContent='记忆备份已导出。请妥善保存这个 JSON 文件。';});
