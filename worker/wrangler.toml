@@ -1,4 +1,4 @@
-name = "princess-ai-companion-backend"
+name = "princess-ai-backend"
 main = "src/index.js"
 compatibility_date = "2024-12-01"
 workers_dev = true
