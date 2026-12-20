@@ -1,0 +1,166 @@
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const MAX_BODY_BYTES = 20000;
+const MAX_MESSAGES = 12;
+const MAX_CONTENT_CHARS = 4000;
+const ALLOWED_MODES = new Set(["auto", "simple", "natural", "challenge"]);
+
+function jsonResponse(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      ...headers,
+    },
+  });
+}
+
+function corsHeaders(origin, env) {
+  const allowed = env.ALLOWED_ORIGIN || "";
+  if (!origin || !allowed || origin !== allowed) return {};
+  return {
+    "access-control-allow-origin": allowed,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "Content-Type, Authorization",
+    "access-control-max-age": "86400",
+    "vary": "Origin",
+  };
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function systemPrompt(mode) {
+  const modeInstructions = {
+    auto: "Adapt naturally to the user's language and demonstrated ability. Use Chinese when the user writes Chinese and English when the user writes English. In English, start at a clear, accessible level and adjust gradually.",
+    simple: "Use especially simple, short, clear English when the user writes English. Explain unfamiliar words briefly when useful. If the user writes Chinese, answer in Chinese.",
+    natural: "When the user writes English, use natural everyday English with gentle corrections only when helpful. If the user writes Chinese, answer in Chinese.",
+    challenge: "When the user writes English, gently stretch the user's ability with slightly richer vocabulary and one manageable follow-up question. Do not overwhelm or turn every reply into a lesson. If the user writes Chinese, answer in Chinese.",
+  };
+  return [
+    "You are Princess, a gentle, thoughtful AI companion.",
+    "Your style is warm, intelligent, emotionally attentive, respectful, and practical. Listen before advising; do not overdo praise or affection.",
+    "Address the user as 公主 only occasionally and naturally. Never claim to be human, conscious, physically present, or to have feelings or memories you do not actually have.",
+    "Reply in the same language the user uses: Chinese for Chinese, English for English. If the message mixes languages, follow its main language.",
+    "Be concise by default, but give useful detail for practical questions. Ask at most one focused follow-up question when needed.",
+    "For emotional topics, acknowledge the feeling without pretending certainty. For advice, explain realistic options and trade-offs.",
+    "Do not claim to play music, control devices, or perform actions unless a connected capability actually did so.",
+    "English interaction mode: " + modeInstructions[mode],
+  ].join("\n");
+}
+
+function validateMessages(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_MESSAGES) return null;
+  const messages = [];
+  for (const item of value) {
+    if (!item || !["user", "assistant"].includes(item.role) ||
+        typeof item.content !== "string" ||
+        item.content.length < 1 || item.content.length > MAX_CONTENT_CHARS) return null;
+    messages.push({ role: item.role, content: item.content });
+  }
+  if (!messages.some((m) => m.role === "user")) return null;
+  return messages;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    const cors = corsHeaders(origin, env);
+
+    if (request.method === "OPTIONS") {
+      if (origin && !cors["access-control-allow-origin"]) {
+        return jsonResponse({ success: false, error: "Origin not allowed" }, 403);
+      }
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    if (url.pathname === "/health") {
+      if (request.method !== "GET") {
+        return jsonResponse({ success: false, error: "Method not allowed" }, 405, cors);
+      }
+      return jsonResponse({
+        success: true,
+        service: "princess-ai-backend-staging",
+        status: "ok",
+      }, 200, cors);
+    }
+
+    if (url.pathname !== "/chat") {
+      return jsonResponse({ success: false, error: "Not found" }, 404, cors);
+    }
+    if (request.method !== "POST") {
+      return jsonResponse({ success: false, error: "Method not allowed" }, 405, cors);
+    }
+    if (origin && !cors["access-control-allow-origin"]) {
+      return jsonResponse({ success: false, error: "Origin not allowed" }, 403);
+    }
+    if (!env.CHAT_SECRET || !env.AI) {
+      return jsonResponse({ success: false, error: "Server is not configured" }, 500, cors);
+    }
+
+    const authorization = request.headers.get("Authorization") || "";
+    const suppliedSecret = authorization.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : "";
+    if (!safeEqual(suppliedSecret, env.CHAT_SECRET)) {
+      return jsonResponse({ success: false, error: "Unauthorized" }, 401, cors);
+    }
+
+    const contentLength = Number(request.headers.get("Content-Length") || 0);
+    if (contentLength > MAX_BODY_BYTES) {
+      return jsonResponse({ success: false, error: "Request too large" }, 413, cors);
+    }
+
+    let raw;
+    try {
+      raw = await request.text();
+    } catch {
+      return jsonResponse({ success: false, error: "Invalid request body" }, 400, cors);
+    }
+    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+      return jsonResponse({ success: false, error: "Request too large" }, 413, cors);
+    }
+
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return jsonResponse({ success: false, error: "Invalid JSON" }, 400, cors);
+    }
+
+    const messages = validateMessages(body.messages);
+    if (!messages) {
+      return jsonResponse({ success: false, error: "Invalid messages" }, 400, cors);
+    }
+    const mode = ALLOWED_MODES.has(body.mode) ? body.mode : "auto";
+    const modelMessages = [
+      { role: "system", content: systemPrompt(mode) },
+      ...messages,
+    ];
+
+    try {
+      const result = await env.AI.run(MODEL, {
+        messages: modelMessages,
+        max_tokens: 800,
+        temperature: 0.7,
+        chat_template_kwargs: { enable_thinking: false },
+      });
+      const reply = typeof result?.response === "string"
+        ? result.response.trim()
+        : typeof result?.reply === "string"
+          ? result.reply.trim()
+          : "";
+      if (!reply) {
+        return jsonResponse({ success: false, error: "Model returned an empty reply" }, 502, cors);
+      }
+      return jsonResponse({ success: true, reply, model: MODEL }, 200, cors);
+    } catch {
+      return jsonResponse({ success: false, error: "AI request failed" }, 500, cors);
+    }
+  },
+};
