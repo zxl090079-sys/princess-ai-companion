@@ -151,11 +151,13 @@ export default {
         temperature: 0.7,
         chat_template_kwargs: { enable_thinking: false },
       });
-      const reply = typeof result?.response === "string"
-        ? result.response.trim()
-        : typeof result?.reply === "string"
-          ? result.reply.trim()
-          : "";
+      const reply = typeof result?.choices?.[0]?.message?.content === "string"
+        ? result.choices[0].message.content.trim()
+        : typeof result?.response === "string"
+          ? result.response.trim()
+          : typeof result?.reply === "string"
+            ? result.reply.trim()
+            : "";
       if (!reply) {
         return jsonResponse({ success: false, error: "Model returned an empty reply" }, 502, cors);
       }
