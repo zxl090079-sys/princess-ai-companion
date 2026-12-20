@@ -5,3 +5,7 @@ workers_dev = true
 
 [ai]
 binding = "AI"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
