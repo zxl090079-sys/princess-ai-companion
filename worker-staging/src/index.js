@@ -91,6 +91,7 @@ export default {
     }
 
     if (url.pathname !== "/chat") {
+      if (request.method === "GET" && env.ASSETS) return env.ASSETS.fetch(request);
       return jsonResponse({ success: false, error: "Not found" }, 404, cors);
     }
     if (request.method !== "POST") {
