@@ -1,0 +1,24 @@
+name: Deploy staging Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v6
+        with:
+          ref: staging-worker-rebuild
+
+      - name: Deploy staging Worker only
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "b10dfede0ef74c9412b1ea0f1b1251aa"
+          workingDirectory: worker-staging
