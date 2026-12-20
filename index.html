@@ -12,7 +12,7 @@
 <div class="quick" id="voiceBar" style="align-items:center;flex-wrap:wrap"><button type="button" class="mode" id="micBtn">🎙️ 开始说话</button><button type="button" class="mode" id="ttsBtn" aria-pressed="false">🔊 开启语音播报</button><button type="button" class="mode" id="stopVoiceBtn">停止语音</button><span id="voiceStatus" style="font-size:11px;color:#766b8d">语音功能等待启动；需要允许浏览器使用麦克风。</span></div>
 <div class="quick"><button type="button" data-q="今天我有点累，想聊聊天。">♡ 聊聊天</button><button type="button" data-q="Let's practice English together.">◉ 英语练习</button><button type="button" data-q="给我推荐一首适合放松的音乐。">♫ 音乐想法</button></div>
 <div class="controls"><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:9px"><button type="button" id="exportChat" class="mode">导出文本</button><button type="button" id="exportBackup" class="mode">备份记忆</button><button type="button" id="importBackup" class="mode">导入记忆</button><input type="file" id="backupFile" accept=".json,application/json" hidden><button type="button" id="clearChat" class="mode">清空聊天</button></div><div style="display:flex;gap:7px;align-items:center;margin-bottom:9px"><label for="chatSecret" style="font-size:12px;font-weight:700;color:#65558f">临时工作密码</label><input id="chatSecret" type="password" autocomplete="new-password" placeholder="仅保存在本页内存" style="min-width:0;flex:1;border:1px solid #ded6f3;border-radius:99px;padding:8px 11px;font-size:12px"><button type="button" id="rememberSecret" class="mode">使用密码</button><button type="button" id="forgetSecret" class="mode">忘记密码</button></div><p class="label">✦ English Mode · 根据你的水平自适应</p><div class="modes"><button class="mode active" type="button" data-mode="auto">✓ 自动适应</button><button class="mode" type="button" data-mode="simple">Simpler · 简单一点</button><button class="mode" type="button" data-mode="natural">More Natural · 更自然</button><button class="mode" type="button" data-mode="challenge">Challenge Me · 挑战我</button></div></div>
-<form class="composer" id="form"><input id="input" placeholder="输入消息 / Type your message..." autocomplete="off"><button class="send" id="sendBtn" type="button" aria-label="发送">➤</button></form><div class="note" id="note">V0.15：语音文字保存与连续识别优化；对话仍为离线规则演示。</div></section></main></div>
+<form class="composer" id="form"><input id="input" placeholder="输入消息 / Type your message..." autocomplete="off"><button class="send" id="sendBtn" type="button" aria-label="发送">➤</button></form><div class="note" id="note">独立测试版：连接 staging Worker；正式网页与生产 Worker 不受影响。</div></section></main></div>
 <script>
 (()=>{const input=document.getElementById('input'),messages=document.getElementById('messages'),note=document.getElementById('note');let mode='auto',fallback=0,conversationContext=[];const STORAGE_KEY='princess_companion_v07_history';let history=[];let chatSecret='',isSending=false;
 const micBtn=document.getElementById('micBtn'),ttsBtn=document.getElementById('ttsBtn'),stopVoiceBtn=document.getElementById('stopVoiceBtn'),voiceStatus=document.getElementById('voiceStatus');
@@ -160,7 +160,7 @@ const enNatural=["I’d like to understand that better. What was going through y
 const zh=["我想多了解一点，公主。事情后来怎么样了？💜","听起来值得聊聊。你最在意的是哪一部分？💙","我在认真听。你愿意再给我讲讲吗？"];
 const a=en?(mode==='simple'?enSimple:enNatural):zh;return a[(fallback++)%a.length]
 }
-const WORKER_CHAT_URL='https://princess-ai-backend.zxl090079.workers.dev/chat';
+const WORKER_CHAT_URL='https://princess-ai-backend-staging.zxl090079.workers.dev/chat';
 const REQUEST_BODY_LIMIT=20000;
 const REQUEST_BODY_TARGET=19500;
 const REQUEST_MESSAGE_LIMIT=12;
@@ -199,7 +199,7 @@ function buildChatMessages(currentText){
   if(utf8Bytes(JSON.stringify(payload))>REQUEST_BODY_TARGET){
     messages=[{role:'user',content:currentText.slice(0,REQUEST_CONTENT_LIMIT)}];
   }
-  return {messages};
+  return {messages,mode};
 }
 function setConnectionStatus(text){const el=document.getElementById('connectionStatus');if(el)el.textContent=text}
 function httpErrorMessage(status){
