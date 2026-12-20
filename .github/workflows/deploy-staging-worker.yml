@@ -22,7 +22,3 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "b10dfede0ef74c9412b1ea0f1b1251aa"
           workingDirectory: worker-staging
-          secrets: |
-            CHAT_SECRET
-        env:
-          CHAT_SECRET: ${{ secrets.CHAT_SECRET }}
