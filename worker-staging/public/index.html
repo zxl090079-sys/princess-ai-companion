@@ -39,10 +39,10 @@ function rebuildSessionText(){
 }
 function formatEnglishTranscript(text){
   const value=(text||'').trim();
-  if(!value||/[\\u4e00-\\u9fff]/.test(value))return value;
+  if(!value||/[\u4e00-\u9fff]/.test(value))return value;
   let formatted=value.toLowerCase();
-  formatted=formatted.replace(/(^|[.!?。！？]\\s*)([a-z])/g,(match,prefix,letter)=>prefix+letter.toUpperCase());
-  formatted=formatted.replace(/\\bi\\b/g,'I');
+  formatted=formatted.replace(/(^|[.!?。！？]\s*)([a-z])/g,(match,prefix,letter)=>prefix+letter.toUpperCase());
+  formatted=formatted.replace(/\bi\b/g,'I');
   return formatted;
 }
 function renderVoiceText(){
