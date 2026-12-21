@@ -37,9 +37,17 @@ function rebuildSessionText(){
     else sessionInterimTranscript=joinSpeech(sessionInterimTranscript,item.text);
   }
 }
+function formatEnglishTranscript(text){
+  const value=(text||'').trim();
+  if(!value||/[\\u4e00-\\u9fff]/.test(value))return value;
+  let formatted=value.toLowerCase();
+  formatted=formatted.replace(/(^|[.!?。！？]\\s*)([a-z])/g,(match,prefix,letter)=>prefix+letter.toUpperCase());
+  formatted=formatted.replace(/\\bi\\b/g,'I');
+  return formatted;
+}
 function renderVoiceText(){
   const confirmed=joinSpeech(committedTranscript,sessionFinalTranscript);
-  const spoken=joinSpeech(confirmed,sessionInterimTranscript);
+  const spoken=formatEnglishTranscript(joinSpeech(confirmed,sessionInterimTranscript));
   input.value=voiceBaseText?(spoken?voiceBaseText+' '+spoken:voiceBaseText):spoken;
 }
 function chooseCompanionVoice(lang){const voices=window.speechSynthesis.getVoices()||[];const prefix=lang.toLowerCase().startsWith('zh')?'zh':'en';const local=voices.filter(v=>(v.lang||'').toLowerCase().startsWith(prefix));const maleName=/(male|man|男|yunxi|yunyang|yunhao|yunjian|david|mark|daniel|james|guy|aaron|alex|fred|tom)/i;return local.find(v=>maleName.test((v.name||'')+' '+(v.voiceURI||'')))||local.find(v=>/google|microsoft|online/i.test(v.name||''))||local[0]||null;}
