@@ -15,9 +15,12 @@ function jsonResponse(body, status = 200, headers = {}) {
   });
 }
 
-function corsHeaders(origin, env) {
-  const allowed = env.ALLOWED_ORIGIN || "";
-  if (!origin || !allowed || origin !== allowed) return {};
+function corsHeaders(origin, requestUrl) {
+  // The staging page and /chat API are served by this same Worker.
+  // Trust only this Worker URL's own origin; do not depend on a manually
+  // configured ALLOWED_ORIGIN variable that can drift or include a slash.
+  const allowed = new URL(requestUrl).origin;
+  if (!origin || origin !== allowed) return {};
   return {
     "access-control-allow-origin": allowed,
     "access-control-allow-methods": "GET, POST, OPTIONS",
@@ -70,7 +73,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
-    const cors = corsHeaders(origin, env);
+    const cors = corsHeaders(origin, request.url);
 
     if (request.method === "OPTIONS") {
       if (origin && !cors["access-control-allow-origin"]) {
