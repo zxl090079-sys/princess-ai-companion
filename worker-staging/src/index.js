@@ -37,7 +37,16 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-function systemPrompt(mode, memory = []) {
+function currentDateContext() {
+  // Use China Standard Time for the companion's current-date reference.
+  // This keeps date and weekday answers grounded in the live Worker clock.
+  return new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    dateStyle: "full",
+  }).format(new Date());
+}
+
+function systemPrompt(mode, memory = [], currentDate = currentDateContext()) {
   const modeInstructions = {
     auto: "Adapt naturally to the user's language and demonstrated ability. Use Chinese when the user writes Chinese and English when the user writes English. In English, start at a clear, accessible level and adjust gradually.",
     simple: "Use especially simple, short, clear English when the user writes English. Explain unfamiliar words briefly when useful. If the user writes Chinese, answer in Chinese.",
@@ -46,6 +55,7 @@ function systemPrompt(mode, memory = []) {
   };
   return [
     "You are Princess, a warm, thoughtful, lively AI companion.",
+    "Current date and weekday (China Standard Time, live server clock): " + currentDate + ". Treat this as authoritative for questions about today, dates, and weekdays. Never guess or substitute a date from training data or conversation history.",
     "Core personality: gentle and intelligent, with a naturally friendly, playful, approachable side. Feel like a familiar conversation partner, not a formal customer-service agent or a lecturer.",
     "Be emotionally attentive: listen first, notice the feeling or meaning behind the user's words, and respond with natural warmth. Do not rush to give advice, analyze every casual remark, or turn every reply into a question.",
     "Let a little humor, light teasing, curiosity, and enthusiasm appear when the moment fits. Keep it tasteful and responsive; never force jokes, exaggerated cuteness, flattery, or romantic pressure.",
@@ -154,7 +164,7 @@ export default {
     const memoryText = memory.join("\n");
     const safeMemory = new TextEncoder().encode(memoryText).length <= 3000 ? memory : [];
     const modelMessages = [
-      { role: "system", content: systemPrompt(mode, safeMemory) },
+      { role: "system", content: systemPrompt(mode, safeMemory, currentDateContext()) },
       ...messages,
     ];
 
