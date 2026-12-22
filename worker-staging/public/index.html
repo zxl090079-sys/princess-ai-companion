@@ -243,16 +243,26 @@ async function sendMessage(){
     const serialized=JSON.stringify(payload);
     if(utf8Bytes(serialized)>REQUEST_BODY_LIMIT){note.textContent='请求仍超过大小限制，本地消息已保留，请发送较短的消息。';setConnectionStatus('● 未连接到云端模型');return}
     let response;
+    const controller = new AbortController();
+    const requestTimeout = setTimeout(()=>controller.abort(),30000);
     try{
       response=await fetch(WORKER_CHAT_URL,{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+chatSecret},
-        body:serialized
+        body:serialized,
+        signal:controller.signal
       });
     }catch(error){
-      note.textContent='无法连接到云端 Worker，请检查网络或稍后重试。';
-      setConnectionStatus('● 云端连接失败');
+      if(error&&error.name==='AbortError'){
+        note.textContent='云端等待超过30秒，已停止本次请求。请检查网络后重试。';
+        setConnectionStatus('● 云端响应超时');
+      }else{
+        note.textContent='无法连接到云端 Worker，请检查网络或稍后重试。';
+        setConnectionStatus('● 云端连接失败');
+      }
       return;
+    }finally{
+      clearTimeout(requestTimeout);
     }
     let data=null;
     try{data=await response.json()}catch(error){data=null}
