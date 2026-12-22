@@ -276,7 +276,8 @@ async function sendMessage(){
     isSending=false;
     document.getElementById('sendBtn').disabled=false;
     document.getElementById('sendBtn').textContent='➤';
-    input.focus();
+    // Do not force focus back to the chat input after a button tap.
+    // On mobile browsers this can reopen the software keyboard or autofill panel.
   }
 }
 document.getElementById('sendBtn').addEventListener('click',sendMessage);
