@@ -243,6 +243,7 @@ async function sendMessage(){
     const serialized=JSON.stringify(payload);
     if(utf8Bytes(serialized)>REQUEST_BODY_LIMIT){note.textContent='请求仍超过大小限制，本地消息已保留，请发送较短的消息。';setConnectionStatus('● 未连接到云端模型');return}
     let response;
+    let data=null;
     const controller = new AbortController();
     const requestTimeout = setTimeout(()=>controller.abort(),30000);
     try{
@@ -252,6 +253,7 @@ async function sendMessage(){
         body:serialized,
         signal:controller.signal
       });
+      try{data=await response.json()}catch(error){data=null}
     }catch(error){
       if(error&&error.name==='AbortError'){
         note.textContent='云端等待超过30秒，已停止本次请求。请检查网络后重试。';
@@ -264,8 +266,6 @@ async function sendMessage(){
     }finally{
       clearTimeout(requestTimeout);
     }
-    let data=null;
-    try{data=await response.json()}catch(error){data=null}
     if(!response.ok){
       note.textContent=httpErrorMessage(response.status);
       setConnectionStatus('● 云端连接失败');
